@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Seru</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Tampilan Awal: Tombol pancingan */
+        .start-container {
+            text-align: center;
+            display: block;
+        }
+        .btn-start {
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(30, 136, 229, 0.4);
+        }
+
+        /* Tampilan Error (Sembunyi dulu) */
+        .error-container {
+            text-align: center;
+            width: 80%;
+            display: none; 
+        }
+        h1 {
+            color: #ff3333;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #ccc;
+            font-size: 1rem;
+        }
+
+        /* Efek kedip-kedip patah-patah */
+        .glitch {
+            animation: flash 0.08s infinite;
+        }
+        @keyframes flash {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.2; transform: scale(0.99); }
+            100% { opacity: 1; transform: scale(1.01); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Halaman Pancingan (Biar User Klik) -->
+    <div class="start-container" id="lobby">
+        <p>Aplikasi memerlukan izin untuk berjalan</p>
+        <button class="btn-start" onclick="aktifkanPrank()">LANJUTKAN</button>
+    </div>
+
+    <!-- 2. Halaman Prank Lag -->
+    <div class="error-container" id="screen">
+        <h1>SYSTEM CRITICAL ERROR</h1>
+        <p>System UI has stopped responding.</p>
+        <p style="font-size: 0.8rem; color: #555;">Error Code: 0x80070002</p>
+    </div>
+
+    <script>
+        let audioCtx;
+        let oscillator;
+        let bzzInterval;
+
+        function aktifkanPrank() {
+            // Sembunyikan tombol pancingan, munculkan layar error
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('screen').style.display = 'block';
+            document.getElementById('screen').classList.add('glitch');
+
+            // --- PROSES AUDIO (Pasti Bunyi karena dipicu Klik Tombol) ---
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            oscillator = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+
+            // Karakteristik suara mesin cukur kasaran
+            oscillator.type = 'sawtooth'; 
+            oscillator.frequency.setValueAtTime(110, audioCtx.currentTime); 
+
+            // Bikin efek suara kretek-kretek macet/lag parah
+            bzzInterval = setInterval(() => {
+                // Modifikasi frekuensi naik turun acak
+                oscillator.frequency.setValueAtTime(90 + Math.random() * 50, audioCtx.currentTime);
+                
+                // Volume putus-putus cepat (efek glitching suara)
+                if (Math.random() > 0.4) {
+                    gainNode.gain.setValueAtTime(0.9, audioCtx.currentTime); // bersuara keras
+                } else {
+                    gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime); // hampir mati
+                }
+            }, 40); // Dipercepat biar makin kerasa lag-nya
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+
+            // Kunci tombol back biar makin panik
+            window.history.pushState(null, null, window.location.href);
+            window.onpopstate = function () {
+                window.history.go(1);
+            };
+        }
+    </script>
+</body>
+</html>
